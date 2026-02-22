@@ -16,12 +16,45 @@ namespace ADO_Lesson
 
             connection.Open();
 
-            // SetupDatabase(connection);
+            //SetupDatabase(connection);
 
             //RegisterUser(connection);
 
-            // ShowUsers(connection);
-            FindUsersByName(connection);
+            //ShowUsers(connection);
+            //FindUsersByName(connection);
+            FindUsersByName_Safe(connection);
+        }
+
+        private static void FindUsersByName_Safe(SqlConnection connection)
+        {
+            Console.Write("Enter your search query: ");
+            string search = Console.ReadLine();
+
+            string query = @"
+                SELECT Id, Username, RegistrationDate
+                FROM Users
+                WHERE Username LIKE '%@searchQuery%';";
+
+            Console.WriteLine($"[DEBUG] Executing query: {query}");
+
+            using SqlCommand cmd = new SqlCommand(query, connection);
+
+            cmd.Parameters.Add(new SqlParameter("@searchQuery", search));
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            if (reader.HasRows)
+            {
+                Console.WriteLine("Users: ");
+                while (reader.Read())
+                {
+                    Console.WriteLine($"{reader["Id"]}. {reader["Username"]} -- {reader["RegistrationDate"]:d}");
+                }
+            }
+            else
+            {
+                Console.WriteLine("No users in DB");
+            }
         }
 
         private static void FindUsersByName(SqlConnection connection)
